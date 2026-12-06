@@ -2,20 +2,18 @@
 (function () {
   "use strict";
 
-  var LS_KEY = "mayuan-quiz-v3";
-  var BANK = Array.isArray(window.QUESTION_BANK) ? window.QUESTION_BANK : [];
-  var CH_NAMES = ["导论", "第一章", "第二章", "第三章", "第四章", "第五章", "第六章", "第七章"];
-  var CH_FULL = [
-    "导论", "第一章 世界的物质性及发展规律", "第二章 实践与认识及其发展规律",
-    "第三章 人类社会及其发展规律", "第四章 资本主义的本质及规律",
-    "第五章 资本主义的发展及其趋势", "第六章 社会主义的发展及其规律",
-    "第七章 共产主义崇高理想及其最终实现"
-  ];
+  var COURSES = Array.isArray(window.SZ_COURSES) ? window.SZ_COURSES : [];
+  var CFG = null;            // 当前课程配置
+  var BANK = [];             // 当前课程题库
+  var CH_NAMES = [];         // 当前课程章节短名
+  var CH_FULL = [];
+  var LS_KEY = "sz-quiz-v1"; // 实际存储键 = LS_KEY + ":" + 课程 id
+  function storageKey() { return LS_KEY + ":" + (CFG ? CFG.id : "none"); }
   var TYPE_NAME = { single: "单选题", multi: "多选题", judge: "判断题" };
   var LETTERS = ["A", "B", "C", "D", "E", "F"];
 
   /* ---------------- 主题 ---------------- */
-  var THEME_KEY = "mayuan-ui-theme";
+  var THEME_KEY = "sz-ui-theme";
   function systemTheme() {
     try { return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; }
     catch (e) { return "light"; }
@@ -56,7 +54,11 @@
       read: { marked: {}, pos: {}, auto: false }
     };
     try {
-      var raw = localStorage.getItem(LS_KEY);
+      var raw = localStorage.getItem(storageKey());
+      if (!raw && CFG && CFG.migrateFrom) {
+        var oldRaw = localStorage.getItem(CFG.migrateFrom);
+        if (oldRaw) { raw = oldRaw; try { localStorage.setItem(storageKey(), oldRaw); } catch (e2) {} }
+      }
       if (!raw) return base;
       var s = JSON.parse(raw);
       if (!s || typeof s !== "object") return base;
@@ -86,21 +88,20 @@
   function save() {
     if (!storageOK) return;
     try {
-      localStorage.setItem(LS_KEY, JSON.stringify(store));
+      localStorage.setItem(storageKey(), JSON.stringify(store));
     } catch (e) {
       storageOK = false;
     }
   }
 
-  var store = loadStore();
+  var store = null;
   var bankById = {};
-  BANK.forEach(function (q) { bankById[q.id] = q; });
 
   var ui = {
     tab: "home", chapter: "all", type: "all", count: 20, freshOnly: false,
     read: { chapter: "all", type: "all", idx: 0, reveal: false }
   };
-  var session = store.session;
+  var session = null;
 
   /* ---------------- 工具 ---------------- */
   function h(tag, attrs, children) {
@@ -429,7 +430,8 @@
     clear(app);
     app.appendChild(topbar());
     var body = h("div", { class: "body" });
-    if (ui.tab === "home") body.appendChild(viewHome());
+    if (!CFG) body.appendChild(viewCourses());
+    else if (ui.tab === "home") body.appendChild(viewHome());
     else if (ui.tab === "quiz") body.appendChild(viewQuiz());
     else if (ui.tab === "read") body.appendChild(viewRead());
     else if (ui.tab === "wrong") body.appendChild(viewWrong());
@@ -476,11 +478,12 @@
     ];
     return h("div", { class: "topbar" }, [
       h("div", { class: "brand" }, [
-        h("h1", { text: "马原刷题" }),
-        h("div", { class: "sub", text: "《马克思主义基本原理》2023年版" })
+        CFG ? h("button", { class: "brand-back", type: "button", title: "切换课程", "aria-label": "切换课程", text: "←", onclick: function () { location.hash = "#/"; } }) : null,
+        h("h1", { text: CFG ? ("思政刷题 · " + CFG.short) : "思政刷题" }),
+        h("div", { class: "sub", text: CFG ? CFG.book : "五门思政课机考题库" })
       ]),
       themeButton(),
-      h("div", { class: "tabs" }, tabs.map(function (t) {
+      CFG ? h("div", { class: "tabs" }, tabs.map(function (t) {
         return h("button", {
           class: "tab" + (ui.tab === t[0] || (ui.tab === "quiz" && t[0] === "home") || (ui.tab === "done" && t[0] === "home") ? " active" : ""),
           text: t[1],
@@ -492,12 +495,13 @@
             render();
           }
         });
-      }))
+      })) : null
     ]);
   }
 
   function footnote() {
-    var t = "题库依据《马克思主义基本原理（2023年版）》教材、《大连理工马哲全程导学》与校本题库整理 · 共 " + BANK.length + " 题";
+    if (!CFG) return h("div", { class: "footnote", text: "题库来自公开课件与教材整理，仅供复习使用。" });
+    var t = CFG.note + " · 共 " + BANK.length + " 题";
     if (!storageOK) t = "⚠ 浏览器禁用了本地存储，本次答题记录无法保存 · " + t;
     return h("div", { class: "footnote", text: t });
   }
@@ -550,8 +554,8 @@
     var chapters = [["all", "全部"]].concat(Object.keys(CH_NAMES).map(function (i) { return [i, CH_NAMES[i]]; }));
 
     var filterCard = h("div", { class: "card" }, [
-      h("div", { class: "section-title", text: "章节" }),
-      h("div", { class: "chips" }, chapters.map(function (c) {
+      Object.keys(CH_NAMES).length > 1 ? h("div", { class: "section-title", text: /套/.test(CH_NAMES[0] || "") ? "套题" : "章节" }) : null,
+      Object.keys(CH_NAMES).length > 1 ? h("div", { class: "chips" }, chapters.map(function (c) {
         var n = c[0] === "all" ? byTypeTotal : (chapterCounts[c[0]] || 0);
         var done = c[0] === "all" ? byTypeDone : (chapterDone[c[0]] || 0);
         return h("button", {
@@ -559,7 +563,7 @@
           text: c[1] + " " + (done && c[0] !== "all" ? done + "/" + n : n),
           onclick: function () { ui.chapter = c[0]; render(); }
         });
-      })),
+      })) : null,
       h("div", { class: "section-title", style: "margin-top:22px", text: "题型" }),
       h("div", { class: "chips" }, [["all", "全部"], ["single", "单选"], ["multi", "多选"], ["judge", "判断"]].map(function (t) {
         var n = t[0] === "all" ? byChapterTotal : (typeCounts[t[0]] || 0);
@@ -991,7 +995,7 @@
       h("div", { class: "stat red" }, [h("div", { class: "num", text: String(Object.keys(store.wrong).length) }), h("div", { class: "lab", text: "待消化错题" })])
     ]));
 
-    var chCard = h("div", { class: "card" }, [h("div", { class: "section-title", text: "各章正确率" })]);
+    var chCard = h("div", { class: "card" }, [h("div", { class: "section-title", text: /套/.test(CH_NAMES[0] || "") ? "各套正确率" : "各章正确率" })]);
     var bars = h("div", { class: "bars" });
     var any = false;
     CH_NAMES.forEach(function (name, i) {
@@ -1006,7 +1010,7 @@
       ]));
     });
     chCard.appendChild(any ? bars : h("div", { class: "hint", text: "还没有做题记录" }));
-    wrap.appendChild(chCard);
+    if (CH_NAMES.length > 1) wrap.appendChild(chCard);
 
     var tCard = h("div", { class: "card" }, [h("div", { class: "section-title", text: "各题型正确率" })]);
     var grid = h("div", { class: "review-grid" });
@@ -1076,12 +1080,21 @@
   /* ---------------- 进度备份 / 跨设备同步 ---------------- */
   function progressPayload() {
     return {
-      app: "mayuan-quiz", version: 3, at: new Date().toISOString(),
+      app: "sizheng-quiz", version: 3, at: new Date().toISOString(), course: CFG ? CFG.id : "",
       wrong: store.wrong, stats: store.stats, seen: store.seen,
       qstat: store.qstat, session: store.session,
       read: { marked: store.read.marked, pos: store.read.pos, auto: store.read.auto },
       settings: store.settings
     };
+  }
+
+  function courseMismatch(data) {
+    if (!data || !data.course || !CFG) return false;
+    if (data.course === CFG.id) return false;
+    var other = null;
+    COURSES.forEach(function (c) { if (c.id === data.course) other = c; });
+    toast("这是「" + (other ? other.short : data.course) + "」的进度，请先切换到那门课再导入");
+    return true;
   }
 
   function applyProgress(data) {
@@ -1109,7 +1122,7 @@
   function progressFileName() {
     var d = new Date();
     var pad = function (n) { return (n < 10 ? "0" : "") + n; };
-    return "马原刷题-进度-" + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + "-" + pad(d.getHours()) + pad(d.getMinutes()) + ".json";
+    return "思政刷题-" + ((CFG && CFG.short) || "进度") + "-" + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + "-" + pad(d.getHours()) + pad(d.getMinutes()) + ".json";
   }
 
   function exportProgress() {
@@ -1153,6 +1166,7 @@
     var w = data && data.wrong ? Object.keys(data.wrong).length : 0;
     var when = data && data.at ? String(data.at).slice(0, 10) : "";
     var msg = "导入会覆盖本机当前的进度。" + "\n\n" + "将导入：累计作答 " + a + " 题、错题 " + w + " 道" + (when ? "（导出于 " + when + "）" : "") + "\n\n" + "继续吗？";
+    if (courseMismatch(data)) return;
     if (!confirm(msg)) return;
     if (!applyProgress(data)) { toast("这份数据不完整，没有导入"); return; }
     render();
@@ -1252,24 +1266,108 @@
     wmTimer = setTimeout(buildWatermark, 200);
   });
 
+  /* ---------------- 课程选择 ---------------- */
+  function courseProgress(cfg) {
+    var out = { seen: 0, answered: 0, correct: 0 };
+    var read = function (key) {
+      try {
+        var raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
+    };
+    var s = read(LS_KEY + ":" + cfg.id);
+    if (!s && cfg.migrateFrom) s = read(cfg.migrateFrom);
+    if (!s) return out;
+    out.seen = Object.keys(s.seen || {}).length;
+    out.answered = (s.stats && s.stats.answered) || 0;
+    out.correct = (s.stats && s.stats.correct) || 0;
+    return out;
+  }
+
+  function viewCourses() {
+    var wrap = h("div", {});
+    wrap.appendChild(h("div", { class: "card" }, [
+      h("div", { class: "section-title", text: "选择课程" }),
+      h("div", { class: "hint", text: "五门思政课的题库和做题进度各自独立，换课不会互相影响。手机和电脑的进度可以用「统计 → 跨设备同步」带过去。" })
+    ]));
+
+    var grid = h("div", { class: "course-grid" });
+    COURSES.forEach(function (c) {
+      var p = courseProgress(c);
+      var ready = (c.count || 0) > 0;
+      var rate = p.answered ? Math.round(p.correct / p.answered * 100) : 0;
+      grid.appendChild(h("button", {
+        class: "course-card" + (ready ? "" : " pending"),
+        type: "button",
+        onclick: function () {
+          if (!ready) { toast(c.short + "的题库还在整理中，先把有的课刷起来"); return; }
+          location.hash = "#/" + c.id;
+        }
+      }, [
+        h("div", { class: "cc-top" }, [
+          h("span", { class: "cc-name", text: c.name }),
+          h("span", { class: "cc-badge", text: ready ? "共 " + c.count + " 题" : "整理中" })
+        ]),
+        h("div", { class: "cc-sub", text: c.book }),
+        h("div", { class: "cc-meta", text: ready ? ("已做 " + p.seen + " 题" + (p.answered ? " ｜ 正确率 " + rate + "%" : "")) : "还没收集到这门课的机考题，之后补上" }),
+        h("div", { class: "cc-bar" }, [h("i", { style: "width:" + (ready ? Math.min(100, p.seen / c.count * 100) : 0) + "%" })])
+      ]));
+    });
+    wrap.appendChild(grid);
+    return wrap;
+  }
+
+  function loadCourse(id) {
+    var cfg = null;
+    COURSES.forEach(function (c) { if (c.id === id) cfg = c; });
+    if (!cfg || !(cfg.count > 0)) { CFG = null; render(); return; }
+    if (window.SZ_BANK && window.SZ_BANK[cfg.id] && window.SZ_BANK[cfg.id].length) { initCourse(cfg); return; }
+    var s = document.createElement("script");
+    s.src = cfg.bank;
+    s.onload = function () { initCourse(cfg); };
+    s.onerror = function () {
+      document.getElementById("app").innerHTML = '<div class="card" style="max-width:720px;margin:60px auto"><div class="section-title">题库加载失败</div><div class="hint">没有取到 ' + cfg.bank + '，请检查文件是否上传完整，或刷新页面重试。</div></div>';
+    };
+    document.head.appendChild(s);
+  }
+
+  function initCourse(cfg) {
+    CFG = cfg;
+    BANK = (window.SZ_BANK && window.SZ_BANK[cfg.id]) || [];
+    CH_NAMES = cfg.chapters.map(function (c) { return c.short; });
+    CH_FULL = cfg.chapters.map(function (c) { return c.full; });
+    BANK.forEach(function (q, i) {
+      if (!q.id) q.id = cfg.id + (i + 1);
+      if (!Array.isArray(q.answer)) q.answer = [q.answer];
+      q.answer = q.answer.map(Number).filter(function (n) { return !isNaN(n); });
+      if (!Array.isArray(q.options)) q.options = [];
+      if (typeof q.chapter !== "number") q.chapter = 0;
+      if (!q.chapterName) q.chapterName = (CH_FULL[q.chapter] || CH_NAMES[q.chapter] || "");
+      if (!q.section) q.section = "";
+    });
+    bankById = {};
+    BANK.forEach(function (q) { bankById[q.id] = q; });
+    ui = { tab: "home", chapter: "all", type: "all", count: 20, freshOnly: false, read: { chapter: "all", type: "all", idx: 0, reveal: false } };
+    store = loadStore();
+    session = store.session || null;
+    document.title = "思政刷题 · " + cfg.short;
+    try { localStorage.setItem(LS_KEY + ":last", cfg.id); } catch (e) {}
+    render();
+  }
+
+  function route() {
+    var id = (location.hash || "").replace(/^#\/?/, "").trim();
+    if (!id) { CFG = null; session = null; document.title = "思政刷题"; render(); return; }
+    loadCourse(id);
+  }
+
   /* ---------------- 启动 ---------------- */
   function boot() {
-    if (!BANK.length) {
-      document.getElementById("app").innerHTML =
-        '<div style="max-width:700px;margin:80px auto;padding:30px;background:#fffdf8;border:1px solid #e2d9c8;border-radius:16px;font-family:system-ui">' +
-        '<h2 style="font-family:serif">题库未加载</h2><p>assets/questions.js 中没有找到题目数据。</p></div>';
-      return;
-    }
-    // 规范化 id
-    BANK.forEach(function (q, i) {
-      if (!q.id) q.id = "q" + (i + 1);
-      if (!Array.isArray(q.answer)) q.answer = [q.answer];
-      q.answer = q.answer.map(Number);
-      if (!Array.isArray(q.options)) q.options = [];
-    });
     applyTheme(readTheme() || systemTheme());
     buildWatermark();
-    render();
+    store = loadStore();
+    window.addEventListener("hashchange", route);
+    route();
   }
 
   window.addEventListener("DOMContentLoaded", boot);

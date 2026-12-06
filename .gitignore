@@ -1,11 +1,7 @@
 # 仅发布网页本体，过程资料不入库
-text/*
-!text/fixes.json
-!text/explanations.json
 tools/*
 dist/
 *.pdf
 *.zip
 node_modules/
 _*
-!index.html
