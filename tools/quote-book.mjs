@@ -39,7 +39,7 @@ console.log("ranges by chapter index", JSON.stringify([...ranges2]));
 const res = matchQuestions(bank, sents, index, {
   minAns: 1.0,
   minStem,
-  pageRange: (q) => ranges2.get(q.chapter) || [99999, 99999],
+  pageRange: ranges2.size ? ((q) => ranges2.get(q.chapter) || [99999, 99999]) : null,
 });
 const bmap = new Map(bank.map((q) => [q.id, q]));
 const fresh = res.filter((m) => !bmap.get(m.id).quote);
