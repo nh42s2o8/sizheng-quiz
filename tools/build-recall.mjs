@@ -31,14 +31,14 @@ const out = raw.map(function (q) {
     difficulty: q.type === "judge" ? 1 : 2,
     source: "recall2026",
     tag: "2026 回忆",
-    tagWarn: q.sourceStatus === "原题待核" ? "题干/答案待核" : ""
+    tagWarn: q.sourceStatus === "原题待核" ? "题干为改写·答案已核" : ""
   };
   return item;
 });
 
 var head =
   "/* 马原 2026 考后回忆题（75 题）：题目来自共享表格的考后回忆整理，不是真题。\n" +
-  "   全部题目带「2026 回忆」标签；整理时补写题干或未核对答案的题再带「题干/答案待核」标签。\n" +
+  "   全部题目带「2026 回忆」标签；整理时补写题干的题再带「题干为改写·答案已核」标签。\n" +
   "   page 为教材（2023 年版）参考页码，仅供回查。 */\n" +
   "window.SZ_BANK = window.SZ_BANK || {};\n" +
   "window.SZ_BANK[\"recall\"] = ";

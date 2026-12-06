@@ -4,7 +4,7 @@
 
 - 在线地址：https://nh42s2o8.github.io/sizheng-quiz/ （旧地址 https://nh42s2o8.github.io/mayuan_quiz_dut/ 会自动跳转过来）
 - 代码仓库：https://github.com/nh42s2o8/sizheng-quiz
-- 题库规模：马原 1472 题、毛概 181 题、思修 750 题、习概 287 题，另有马原 2026 考后回忆题 75 题（非真题）
+- 题库规模：马原 1472 题、毛概 190 题、思修 750 题、习概 287 题，另有马原 2026 考后回忆题 75 题（非真题）
 
 ## 功能
 
@@ -31,7 +31,7 @@ assets/
   bank/
     mayuan.js         马原 1472 题
     xigai.js          习概 287 题
-    maogai.js         毛概 181 题
+    maogai.js         毛概 190 题
     sixiu.js          思修 750 题（绪论 + 八章，单选 417 / 多选 333）
     recall.js         马原 2026 考后回忆题 75 题（带「2026 回忆」标注，其中 36 题标「题干/答案待核」）
 tools/
