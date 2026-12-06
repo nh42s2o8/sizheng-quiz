@@ -70,6 +70,9 @@ button{font-family:inherit}
 .tag.type-single{color:#2f5d8a;background:#e9f0f7;border-color:#d6e3ef}
 .tag.type-multi{color:#8a5a1e;background:#f8efdf;border-color:#efdfc4}
 .tag.type-judge{color:#2f6b4f;background:var(--green-soft);border-color:#d3e6da}
+.tag.tag-recall{color:#7a5a2e;background:#f7eed9;border-color:#ead9b6;font-weight:600}
+.tag.tag-warn{color:#9a3d2f;background:#fbe9e5;border-color:#f0cdc4}
+.tag.tag-page{color:var(--ink-soft);background:transparent;border-style:dashed}
 .counter{font-family:var(--serif);font-size:14px;color:var(--ink-mute)}
 .counter b{color:var(--ink);font-size:19px}
 
@@ -328,6 +331,8 @@ button,.opt,.chip,.tab,.wrong-item{touch-action:manipulation;-webkit-tap-highlig
 [data-theme="dark"] .tag.type-single{ color:#9dc0e0; background:#1c2732; border-color:#2c3d4e }
 [data-theme="dark"] .tag.type-multi{ color:#e0b072; background:#2c2418; border-color:#4a3a23 }
 [data-theme="dark"] .tag.type-judge{ color:#8fc7a6; background:#1e2c24; border-color:#2f4437 }
+[data-theme="dark"] .tag.tag-recall{ color:#e0b072; background:#2c2418; border-color:#4a3a23; font-weight:600 }
+[data-theme="dark"] .tag.tag-warn{ color:#e59b8b; background:#2e1e1a; border-color:#4d3029 }
 [data-theme="dark"] .progress,[data-theme="dark"] .bar-track{ background:#2a2620 }
 [data-theme="dark"] .opt{ background:#211e19; border-color:var(--line) }
 [data-theme="dark"] .opt:hover{ background:#262219; border-color:#4a443a }

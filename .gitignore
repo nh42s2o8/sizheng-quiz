@@ -1,6 +1,7 @@
 # 仅发布网页本体，过程资料不入库
 tools/*
 !tools/patch-bank.mjs
+!tools/build-recall.mjs
 dist/
 *.pdf
 *.zip

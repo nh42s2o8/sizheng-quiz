@@ -641,8 +641,11 @@
     var head = h("div", { class: "quiz-head" }, [
       h("div", { class: "meta-tags" }, [
         h("span", { class: "tag type-" + q.type, text: TYPE_NAME[q.type] }),
+        q.tag ? h("span", { class: "tag tag-recall", text: q.tag }) : null,
+        q.tagWarn ? h("span", { class: "tag tag-warn", text: q.tagWarn }) : null,
         h("span", { class: "tag", text: q.chapterName || chapterShort(q.chapter) }),
         q.section ? h("span", { class: "tag", text: q.section }) : null,
+        q.page && !q.quote ? h("span", { class: "tag tag-page", text: "教材 p" + (q.pageNote || q.page) }) : null,
         q.difficulty ? h("span", { class: "tag", text: "难度 " + "★".repeat(q.difficulty) }) : null
       ]),
       h("div", { class: "counter", html: "<b>" + (session.idx + 1) + "</b> / " + session.ids.length })
@@ -849,8 +852,11 @@
     var head = h("div", { class: "quiz-head" }, [
       h("div", { class: "meta-tags" }, [
         h("span", { class: "tag type-" + q.type, text: TYPE_NAME[q.type] }),
+        q.tag ? h("span", { class: "tag tag-recall", text: q.tag }) : null,
+        q.tagWarn ? h("span", { class: "tag tag-warn", text: q.tagWarn }) : null,
         h("span", { class: "tag", text: q.chapterName || chapterShort(q.chapter) }),
         q.section ? h("span", { class: "tag", text: q.section }) : null,
+        q.page && !q.quote ? h("span", { class: "tag tag-page", text: "教材 p" + (q.pageNote || q.page) }) : null,
         q.difficulty ? h("span", { class: "tag", text: "难度 " + "★".repeat(q.difficulty) }) : null
       ]),
       h("div", { class: "read-head-right" }, [
