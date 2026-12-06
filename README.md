@@ -4,7 +4,7 @@
 
 - 在线地址：https://nh42s2o8.github.io/sizheng-quiz/ （旧地址 https://nh42s2o8.github.io/mayuan_quiz_dut/ 会自动跳转过来）
 - 代码仓库：https://github.com/nh42s2o8/sizheng-quiz
-- 题库规模：马原 1472 题、史纲 118 题、习概 287 题；毛概、思修正处于「题库整理中」
+- 题库规模：马原 1472 题、毛概 181 题、史纲 331 题、习概 287 题；思修仍在「题库整理中」
 
 ## 功能
 
@@ -30,12 +30,15 @@ assets/
   style.css           样式（含深色主题、水印、课程卡片）
   bank/
     mayuan.js         马原 1472 题
-    shigang.js        史纲 118 题
+    shigang.js        史纲 331 题（教材十章 + 大工四套机考综合卷）
     xigai.js          习概 287 题
-    maogai.js         毛概（占位，题库整理中）
+    maogai.js         毛概 181 题
     sixiu.js          思修（占位，题库整理中）
 tools/
-  parse-banks.mjs     PDF → 题目 JSON 的解析器
+  parse-banks.mjs     PDF → 题目 JSON 的解析器（文字版）
+  parse-ocr.mjs       扫描件 OCR 结果 → 题目 JSON 的解析器
+  ocr-pdf.py          PDF 逐页渲染 + RapidOCR 提字（含倾斜/旋转页纠正）
+  build-ocr-banks.mjs 合并两轮 OCR 结果、清洗去重后生成题库
   build-banks.mjs     生成 assets/bank/*.js 并做完整性校验
   serve.mjs           本地预览服务器（node tools/serve.mjs，端口 8760）
   cdp.mjs             无头浏览器自动化测试辅助
@@ -50,8 +53,11 @@ tools/
 ## 题库来源
 
 - 马原：《马克思主义基本原理（2023年版）》教材、《大连理工马哲全程导学》与校本题库整理。
-- 史纲：大连理工大学《中国近现代史纲要》四套机考题（原卷 16 道多选未印答案，未收录）。
+- 毛概：《毛泽东思想和中国特色社会主义理论体系概论》核心题库与解析（DUT至简/大工共享群，扫描件 OCR）。
+- 史纲：《中国近现代史纲要》核心题库与解析（扫描件 OCR，教材十章 267 题）＋大连理工大学四套机考题（原卷 16 道多选未印答案，未收录；与教材章重复的已合并）。
 - 习概：《习近平新时代中国特色社会主义思想概论》2023 题库。
-- 毛概、思修：待补。
+- 思修：待补。
+
+扫描件识别难免有错字，遇到读不通的题干/选项可以直接提 issue，或对照原书使用。
 
 题库来自公开课件与教材整理，仅供复习使用；发现错题可以直接提 issue。
