@@ -480,7 +480,7 @@
       h("div", { class: "brand" }, [
         CFG ? h("button", { class: "brand-back", type: "button", title: "切换课程", "aria-label": "切换课程", text: "←", onclick: function () { location.hash = "#/"; } }) : null,
         h("h1", { text: CFG ? ("思政刷题 · " + CFG.short) : "思政刷题" }),
-        h("div", { class: "sub", text: CFG ? CFG.book : "五门思政课机考题库" })
+        h("div", { class: "sub", text: CFG ? CFG.book : "思政课机考题库" })
       ]),
       themeButton(),
       CFG ? h("div", { class: "tabs" }, tabs.map(function (t) {
@@ -1297,7 +1297,7 @@
     var wrap = h("div", {});
     wrap.appendChild(h("div", { class: "card" }, [
       h("div", { class: "section-title", text: "选择课程" }),
-      h("div", { class: "hint", text: "五门思政课的题库和做题进度各自独立，换课不会互相影响。手机和电脑的进度可以用「统计 → 跨设备同步」带过去。" })
+      h("div", { class: "hint", text: "每门课的题库和做题进度各自独立，换课不会互相影响。手机和电脑的进度可以用「统计 → 跨设备同步」带过去。" })
     ]));
 
     var grid = h("div", { class: "course-grid" });
