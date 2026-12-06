@@ -108,7 +108,7 @@ window.SZ_COURSES = [
     "name": "毛泽东思想和中国特色社会主义理论体系概论",
     "short": "毛概",
     "book": "《毛泽东思想和中国特色社会主义理论体系概论》2023年版",
-    "count": 190,
+    "count": 191,
     "bank": "assets/bank/maogai.js",
     "note": "题库依据《毛泽东思想和中国特色社会主义理论体系概论》2023年版教材章节整理",
     "chapters": [

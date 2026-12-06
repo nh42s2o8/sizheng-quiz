@@ -2,6 +2,12 @@
 tools/*
 !tools/patch-bank.mjs
 !tools/build-recall.mjs
+!tools/match-quotes.mjs
+!tools/quote-book.mjs
+!tools/parse-ocr.mjs
+!tools/build-ocr-banks.mjs
+!tools/parse-sixiu.mjs
+!tools/build-sixiu.mjs
 dist/
 *.pdf
 *.zip
