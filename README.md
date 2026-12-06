@@ -2,7 +2,8 @@
 
 五门思政课的机考题库刷题页：**马原 / 毛概 / 思修 / 史纲 / 习概**。纯静态网页，双击 `index.html` 或丢到任何静态托管上就能用，不需要联网、不需要后端。
 
-- 在线地址（旧仓库，暂时）：https://nh42s2o8.github.io/mayuan_quiz_dut/
+- 在线地址：https://nh42s2o8.github.io/sizheng-quiz/ （旧地址 https://nh42s2o8.github.io/mayuan_quiz_dut/ 会自动跳转过来）
+- 代码仓库：https://github.com/nh42s2o8/sizheng-quiz
 - 题库规模：马原 1472 题、史纲 118 题、习概 287 题；毛概、思修正处于「题库整理中」
 
 ## 功能
