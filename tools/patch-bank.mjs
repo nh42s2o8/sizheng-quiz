@@ -21,6 +21,14 @@ for (const p of patches) {
   byCourse.get(p.course).push(p);
 }
 
+// 交接补写的解析单独存放（course + id + explanation），避免 patches.json 过重；后应用，覆盖旧解析
+const handoffFile = path.join(ROOT, "text/explanations-handoff.json");
+const handoff = fs.existsSync(handoffFile) ? JSON.parse(fs.readFileSync(handoffFile, "utf8")) : [];
+for (const h of handoff) {
+  if (!byCourse.has(h.course)) byCourse.set(h.course, []);
+  byCourse.get(h.course).push({ course: h.course, id: h.id, note: "补写解析", set: { explanation: h.explanation } });
+}
+
 let fail = 0;
 for (const [course, list] of byCourse) {
   const arr = load(BANKS[course], course);
