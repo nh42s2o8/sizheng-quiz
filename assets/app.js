@@ -696,7 +696,7 @@
         h("span", { class: "dot" }),
         h("span", { text: (ok ? "回答正确" : "回答错误") + "　正确答案：" + answerText })
       ]));
-      card.appendChild(exp);
+      if (exp) card.appendChild(exp);
       card.appendChild(h("div", { class: "answer-bar" }, [
         h("button", { class: "btn primary", text: session.idx + 1 >= session.ids.length ? "完成练习" : "下一题 (Enter) →", onclick: nextQuestion }),
         h("button", { class: "btn ghost small", text: "← 上一题", disabled: session.idx === 0, onclick: prevQuestion }),
@@ -710,14 +710,22 @@
 
   /* ---------------- 解析卡片 ---------------- */
   function explainBlock(q) {
-    return h("div", { class: "explain" }, [
-      h("h4", { text: "解析" }),
-      h("p", { text: q.explanation || "" }),
-      q.quote ? h("div", { class: "quote" }, [
+    var hasExp = !!(q.explanation && String(q.explanation).trim());
+    var hasQuote = !!q.quote;
+    if (!hasExp && !hasQuote) return null;
+    var kids = [];
+    if (hasExp) {
+      kids.push(h("h4", { text: "解析" }));
+      kids.push(h("p", { text: q.explanation }));
+    }
+    if (hasQuote) {
+      var book = (CFG && CFG.book) ? CFG.book : "教材";
+      kids.push(h("div", { class: "quote" }, [
         h("span", { text: "「" + q.quote + "」" }),
-        h("span", { class: "src", html: "《马克思主义基本原理》（2023年版）<b>第 " + (q.page || "—") + " 页</b> · " + (q.chapterName || "") + " " + (q.section || "") })
-      ]) : null
-    ]);
+        h("span", { class: "src", html: book + (q.page ? " <b>第 " + q.page + " 页</b> · " : " · ") + (q.chapterName || "") + " " + (q.section || "") })
+      ]));
+    }
+    return h("div", { class: "explain" }, kids);
   }
 
   /* ---------------- 背题模式 ---------------- */
@@ -884,7 +892,8 @@
         h("span", { class: "dot" }),
         h("span", { text: "正确答案：" + ansText })
       ]));
-      card.appendChild(explainBlock(q));
+      var expBlock = explainBlock(q);
+      if (expBlock) card.appendChild(expBlock);
       if (!auto) {
         card.appendChild(h("div", { class: "read-hide" }, [
           h("button", { type: "button", class: "linkbtn", text: "收起答案", onclick: readToggleReveal })
